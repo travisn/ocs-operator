@@ -2,29 +2,48 @@ apiVersion: ocs.openshift.io/v1
 kind: StorageCluster
 metadata:
   namespace: openshift-storage
-  name: example-storagecluster
+  name: ec-storagecluster
 spec:
   manageNodes: false
+  managedResources:
+    cephBlockPools:
+      poolSpec:
+        failureDomain: osd
+        erasureCoded:
+          dataChunks: 4
+          codingChunks: 2
+    cephFileSystems:
+      dataPoolSpec:
+        failureDomain: osd
+        erasureCoded:
+          dataChunks: 4
+          codingChunks: 2
+    cephObjectStores:
+      dataPoolSpec:
+        failureDomain: osd
+        erasureCoded:
+          dataChunks: 4
+          codingChunks: 2
   monPVCTemplate:
     spec:
       storageClassName: gp2-csi
       accessModes:
-      - ReadWriteOnce
+        - ReadWriteOnce
       resources:
         requests:
           storage: 10Gi
   storageDeviceSets:
-  - name: example-deviceset
-    count: 3
-    resources: {}
-    placement: {}
-    dataPVCTemplate:
-      spec:
-        storageClassName: gp2-csi
-        accessModes:
-        - ReadWriteOnce
-        volumeMode: Block
-        resources:
-          requests:
-            storage: 1Ti
-    portable: true
+    - name: example-deviceset
+      count: 6
+      resources: {}
+      placement: {}
+      dataPVCTemplate:
+        spec:
+          storageClassName: gp2-csi
+          accessModes:
+            - ReadWriteOnce
+          volumeMode: Block
+          resources:
+            requests:
+              storage: 1Ti
+      portable: true
