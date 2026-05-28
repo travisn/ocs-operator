@@ -1,0 +1,31 @@
+apiVersion: ocs.openshift.io/v1
+kind: StorageCluster
+metadata:
+  name: ocs-storagecluster
+  namespace: openshift-storage
+spec:
+  flexibleScaling: true
+  monDataDirHostPath: /var/lib/rook
+  managedResources:
+    cephCluster:
+      cephConfig:
+        osd:
+          bdev_enable_discard: "true"
+          bdev_async_discard_threads: "2"
+          bluestore_hybrid_alloc_mem_cap: "1024M"
+  storageDeviceSets:
+    - config: {}
+      count: 1
+      deviceClass: fcm
+      dataPVCTemplate:
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1
+          storageClassName: local-storage
+          volumeMode: Block
+      encrypted: false
+      name: fcm-deviceset
+      replica: 3
